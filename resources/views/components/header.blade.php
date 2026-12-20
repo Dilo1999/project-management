@@ -1,49 +1,55 @@
-<header class="bg-white/95 backdrop-blur-sm border-b border-slate-200/80 shadow-sm">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3 sm:gap-4">
-        {{-- Left: mobile menu button + logo --}}
-        <div class="flex items-center gap-2 sm:gap-3 min-w-0">
-            <button type="button"
-                    class="inline-flex items-center justify-center rounded-lg p-2 text-slate-600 hover:bg-slate-100 hover:text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white md:hidden"
-                    aria-label="Open navigation menu"
-                    aria-expanded="false"
-                    data-sidebar-toggle>
-                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                          d="M4 6h16M4 12h16M4 18h16"/>
-                </svg>
-            </button>
+@php
+    $authUser = auth()->user();
+    $isNormal = in_array($authUser?->role, ['normal', 'user'], true);
+    $openTicketCount = $openTicketCount ?? 0;
+    $hour = now()->hour;
+    $greeting = $hour < 12 ? 'Good morning' : ($hour < 17 ? 'Good afternoon' : 'Good evening');
+@endphp
 
-            <a href="{{ route('home') }}" class="flex items-center gap-2.5 group shrink-0 -ml-1 sm:-ml-3">
-                <img src="{{ asset('images/logo/Logo---H.jpg.jpeg') }}" alt="Logo" class="max-h-14 sm:max-h-16 w-auto object-contain group-hover:opacity-90 transition-opacity shrink-0" />
-            </a>
+<header class="sticky top-0 z-20 shrink-0 h-16 lg:h-[72px] border-b border-slate-200/70 bg-white/80 backdrop-blur-xl">
+    <div class="flex h-full items-center gap-3 px-4 sm:px-6 lg:px-8">
+        {{-- Mobile menu toggle --}}
+        <button type="button" class="icon-btn -ml-2 lg:hidden" aria-label="Open navigation menu" aria-expanded="false" data-sidebar-toggle>
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"/></svg>
+        </button>
+
+        {{-- Mobile brand --}}
+        <a href="{{ $isNormal ? route('book-ticket') : route('home') }}" class="lg:hidden shrink-0">
+            <img src="{{ asset('images/logo/Logo---H.jpg.jpeg') }}" alt="LITUS Project Management Tool" class="h-9 w-auto object-contain">
+        </a>
+
+        {{-- Greeting / context (desktop) --}}
+        <div class="hidden lg:block min-w-0">
+            <p class="text-sm text-slate-500">{{ $greeting }},</p>
+            <p class="truncate text-[15px] font-semibold text-slate-900 -mt-0.5">{{ $authUser->name ?? 'there' }}</p>
         </div>
 
-        {{-- Right section: Messages + User --}}
-        <div class="flex items-center gap-3 sm:gap-4 pl-1 sm:pl-0 min-w-0">
+        <div class="flex-1"></div>
+
+        {{-- Today --}}
+        <div class="hidden md:inline-flex items-center gap-2 h-10 px-3.5 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-600">
+            <svg class="h-4 w-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5"/></svg>
+            <span class="tabular-nums">{{ now()->format('D, M j, Y') }}</span>
+        </div>
+
+        @unless($isNormal)
+            <a href="{{ route('projects.add') }}" class="btn-primary hidden sm:inline-flex">
+                <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+                New project
+            </a>
+
             <a href="{{ route('my-messages') }}"
-               class="relative p-2 rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-800 transition-colors {{ request()->routeIs('my-messages') ? 'bg-slate-100 text-slate-800' : '' }}"
-               title="My messages">
-                <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
-                </svg>
-                @php
-                    $unreadCount = \App\Models\Ticket::where('assigned_to_user_id', auth()->id())
-                        ->whereNotIn('status', ['done', 'rejected'])
-                        ->count();
-                @endphp
-                @if($unreadCount > 0)
-                    <span class="absolute -top-0.5 -right-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-orange-500 text-[10px] font-bold text-white">
-                        {{ $unreadCount > 99 ? '99+' : $unreadCount }}
+               class="icon-btn border border-slate-200 bg-white {{ request()->routeIs('my-messages') ? 'text-brand-800 border-brand-200 bg-brand-50' : '' }}"
+               aria-label="My messages{{ $openTicketCount ? ', '.$openTicketCount.' open' : '' }}" title="My messages">
+                <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 0 0 5.454-1.31A8.967 8.967 0 0 1 18 9.75V9A6 6 0 0 0 6 9v.75a8.967 8.967 0 0 1-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 0 1-5.714 0m5.714 0a3 3 0 1 1-5.714 0"/></svg>
+                @if($openTicketCount > 0)
+                    <span class="absolute -top-1 -right-1 inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-red-500 px-1 text-[11px] font-bold text-white ring-2 ring-white tabular-nums">
+                        {{ $openTicketCount > 99 ? '99+' : $openTicketCount }}
                     </span>
                 @endif
             </a>
-            <div class="h-8 w-8 sm:h-9 sm:w-9 rounded-full bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center text-xs sm:text-sm font-semibold text-white shadow-sm shrink-0">
-                {{ strtoupper(substr(auth()->user()->name ?? 'U', 0, 2)) }}
-            </div>
-            <div class="min-w-0">
-                <p class="text-sm font-medium text-slate-800 truncate max-w-[110px] sm:max-w-[180px]">{{ auth()->user()->name ?? 'User' }}</p>
-                <p class="text-[10px] sm:text-xs text-slate-500">Logged in</p>
-            </div>
-        </div>
+        @endunless
+
+        <span class="avatar h-10 w-10 text-sm" title="{{ $authUser->name ?? 'User' }}">{{ strtoupper(mb_substr($authUser->name ?? 'U', 0, 2)) }}</span>
     </div>
 </header>

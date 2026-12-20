@@ -1,3 +1,214 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* ==========================================================================
+   LITUS design system — shared primitives used across every Blade view.
+   Colors come from tailwind.config.js (brand = navy, accent = teal).
+   ========================================================================== */
+
+@layer base {
+    html {
+        -webkit-tap-highlight-color: transparent;
+    }
+    body {
+        @apply bg-canvas text-slate-800 font-sans antialiased;
+        font-feature-settings: 'cv11', 'ss01';
+    }
+    :focus-visible {
+        @apply outline-none ring-2 ring-brand-500/60 ring-offset-2 ring-offset-white;
+    }
+    [x-cloak] {
+        display: none !important;
+    }
+}
+
+@layer components {
+    /* ---------- Layout ---------- */
+    .page {
+        @apply w-full max-w-[1440px] mx-auto px-4 py-6 sm:px-6 lg:px-8 lg:py-8;
+    }
+    .page-narrow {
+        @apply w-full max-w-3xl mx-auto px-4 py-6 sm:px-6 lg:px-8 lg:py-8;
+    }
+    .page-head {
+        @apply flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between mb-6 lg:mb-8;
+    }
+    .page-title {
+        @apply text-2xl lg:text-[28px] font-semibold tracking-tight text-slate-900;
+    }
+    .page-subtitle {
+        @apply mt-1 text-sm text-slate-500;
+    }
+    .section-title {
+        @apply text-base font-semibold text-slate-900;
+    }
+    .eyebrow {
+        @apply text-xs font-semibold uppercase tracking-[0.08em] text-slate-400;
+    }
+
+    /* ---------- Cards ---------- */
+    .card {
+        @apply bg-white rounded-2xl border border-slate-200/80 shadow-card;
+    }
+    .card-body {
+        @apply p-5 sm:p-6;
+    }
+    .card-head {
+        @apply flex items-center justify-between gap-3 px-5 sm:px-6 py-4 border-b border-slate-100;
+    }
+    .card-interactive {
+        @apply transition duration-200 hover:shadow-card-hover hover:-translate-y-0.5 hover:border-slate-300/80;
+    }
+
+    /* ---------- Buttons ---------- */
+    .btn {
+        @apply inline-flex items-center justify-center gap-2 h-10 px-4 rounded-xl text-sm font-semibold whitespace-nowrap
+               transition duration-150 active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none;
+    }
+    .btn-sm {
+        @apply h-9 px-3 rounded-lg text-[13px];
+    }
+    .btn-lg {
+        @apply h-11 px-5;
+    }
+    .btn-primary {
+        @apply btn bg-brand-800 text-white shadow-sm shadow-brand-900/20 hover:bg-brand-700;
+    }
+    .btn-accent {
+        @apply btn bg-accent-500 text-white shadow-sm shadow-accent-700/20 hover:bg-accent-600;
+    }
+    .btn-secondary {
+        @apply btn bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 hover:border-slate-300;
+    }
+    .btn-ghost {
+        @apply btn text-slate-600 hover:bg-slate-100 hover:text-slate-900;
+    }
+    .btn-danger {
+        @apply btn bg-white text-red-600 border border-red-200 hover:bg-red-50 hover:border-red-300;
+    }
+    .btn-danger-solid {
+        @apply btn bg-red-600 text-white hover:bg-red-700;
+    }
+    .btn-success {
+        @apply btn bg-emerald-600 text-white hover:bg-emerald-700;
+    }
+    .icon-btn {
+        @apply relative inline-flex items-center justify-center h-10 w-10 rounded-xl text-slate-500
+               hover:bg-slate-100 hover:text-slate-900 transition-colors;
+    }
+
+    /* ---------- Forms ---------- */
+    .label {
+        @apply block text-sm font-medium text-slate-700 mb-1.5;
+    }
+    .input {
+        @apply block w-full h-11 px-3.5 rounded-xl border border-slate-200 bg-white text-sm text-slate-800
+               placeholder:text-slate-400 shadow-sm shadow-slate-900/[0.02]
+               transition focus:outline-none focus:border-brand-400 focus:ring-4 focus:ring-brand-500/10;
+    }
+    textarea.input {
+        @apply h-auto py-3 leading-relaxed resize-y min-h-[110px];
+    }
+    select.input {
+        @apply pr-10 appearance-none bg-no-repeat cursor-pointer;
+        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%2364748b' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+        background-position: right 0.75rem center;
+        background-size: 1.25rem 1.25rem;
+    }
+    .input-sm {
+        @apply h-9 rounded-lg text-[13px];
+    }
+    .hint {
+        @apply mt-1.5 text-xs text-slate-500;
+    }
+
+    /* ---------- Badges ---------- */
+    .badge {
+        @apply inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold whitespace-nowrap ring-1 ring-inset;
+    }
+    .badge-dot::before {
+        content: '';
+        @apply h-1.5 w-1.5 rounded-full bg-current;
+    }
+    .badge-neutral { @apply bg-slate-100 text-slate-600 ring-slate-200; }
+    .badge-brand   { @apply bg-brand-50 text-brand-700 ring-brand-100; }
+    .badge-accent  { @apply bg-accent-50 text-accent-700 ring-accent-100; }
+    .badge-success { @apply bg-emerald-50 text-emerald-700 ring-emerald-100; }
+    .badge-warning { @apply bg-amber-50 text-amber-700 ring-amber-100; }
+    .badge-danger  { @apply bg-red-50 text-red-700 ring-red-100; }
+    .badge-info    { @apply bg-blue-50 text-blue-700 ring-blue-100; }
+    .badge-violet  { @apply bg-violet-50 text-violet-700 ring-violet-100; }
+    .badge-rose    { @apply bg-rose-50 text-rose-700 ring-rose-100; }
+
+    /* ---------- Misc ---------- */
+    .avatar {
+        @apply inline-flex items-center justify-center shrink-0 rounded-full font-semibold text-white
+               bg-gradient-to-br from-brand-600 to-accent-500;
+    }
+    .icon-tile {
+        @apply inline-flex items-center justify-center shrink-0 h-10 w-10 rounded-xl;
+    }
+    .nav-link {
+        @apply relative flex items-center gap-3 h-11 px-3 rounded-xl text-[14px] font-medium text-slate-300
+               transition-colors duration-150 hover:bg-white/[0.06] hover:text-white;
+    }
+    .nav-link[aria-current='page'] {
+        @apply bg-white/[0.08] text-white;
+    }
+    .nav-link[aria-current='page']::before {
+        content: '';
+        @apply absolute -left-3 top-2.5 bottom-2.5 w-1 rounded-r-full bg-accent-400;
+    }
+    .nav-link svg {
+        @apply h-5 w-5 shrink-0 text-slate-400 transition-colors;
+    }
+    .nav-link:hover svg,
+    .nav-link[aria-current='page'] svg {
+        @apply text-accent-300;
+    }
+    .chip {
+        @apply inline-flex items-center gap-2 h-9 px-3.5 rounded-full text-[13px] font-medium text-slate-600 bg-white
+               border border-slate-200 hover:border-slate-300 hover:text-slate-900 transition-colors cursor-pointer select-none;
+    }
+    .chip[aria-pressed='true'] {
+        @apply bg-brand-800 border-brand-800 text-white;
+    }
+    .alert {
+        @apply flex items-start gap-3 p-4 rounded-2xl border text-sm;
+    }
+    .alert-success { @apply bg-emerald-50 border-emerald-200/70 text-emerald-800; }
+    .alert-error   { @apply bg-red-50 border-red-200/70 text-red-800; }
+    .alert-warning { @apply bg-amber-50 border-amber-200/70 text-amber-800; }
+    .empty-state {
+        @apply flex flex-col items-center justify-center text-center py-14 px-6;
+    }
+}
+
+@layer utilities {
+    .tabular-nums {
+        font-variant-numeric: tabular-nums;
+    }
+    .scrollbar-thin {
+        scrollbar-width: thin;
+        scrollbar-color: rgb(203 213 225) transparent;
+    }
+}
+
+/* ApexCharts refinements for the Gantt timeline */
+.apexcharts-tooltip.apexcharts-theme-light {
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+.apexcharts-xaxis-label,
+.apexcharts-yaxis-label {
+    font-family: inherit !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+    }
+}

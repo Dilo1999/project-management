@@ -1,75 +1,59 @@
-<!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    @include('components.favicon')
-    <title>Book Ticket – {{ config('app.name') }}</title>
-    <link rel="preconnect" href="https://fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-</head>
-<body class="antialiased min-h-screen bg-slate-100">
-    @include('components.header')
+@extends('layouts.app')
 
-    <div class="flex h-[calc(100vh-64px)] overflow-hidden">
-        @include('components.nav')
+@section('title', 'Book Ticket')
 
-        <main class="flex-1 min-w-0 min-h-0 overflow-y-auto p-8 bg-gray-50">
-            <div class="max-w-3xl mx-auto">
-                <div class="mb-6">
-                    <h1 class="text-3xl font-semibold text-gray-800">Book Ticket</h1>
-                    <p class="text-sm text-gray-500 mt-2">Assign an emergency task to a user</p>
-                </div>
+@section('content')
+<div class="page-narrow">
+    <div class="page-head">
+        <div>
+            <h1 class="page-title">Book a ticket</h1>
+            <p class="page-subtitle">Send an urgent task straight to a teammate's inbox.</p>
+        </div>
+    </div>
 
-                @if(session('success'))
-                    <div class="mb-6 p-4 bg-green-50 border border-green-200 rounded-lg text-green-700 text-sm">
-                        {{ session('success') }}
-                    </div>
-                @endif
+    @include('partials.form-errors')
 
-                @if($errors->any())
-                    <div class="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg text-red-700 text-sm">
-                        <ul class="list-disc list-inside space-y-1">
-                            @foreach($errors->all() as $error)
-                                <li>{{ $error }}</li>
-                            @endforeach
-                        </ul>
-                    </div>
-                @endif
-
-                <div class="bg-white rounded-xl shadow-md p-8">
-                    <form action="{{ route('tickets.store') }}" method="POST" class="space-y-6">
-                        @csrf
-
-                        <div>
-                            <label for="assigned_to_user_id" class="block text-sm font-medium text-gray-700 mb-2">Assign to User</label>
-                            <select id="assigned_to_user_id" name="assigned_to_user_id" required
-                                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent outline-none bg-white">
-                                <option value="">Select user for emergency task</option>
-                                @foreach($users as $user)
-                                    <option value="{{ $user->id }}" {{ old('assigned_to_user_id') == $user->id ? 'selected' : '' }}>{{ $user->name }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-
-                        <div>
-                            <label for="description" class="block text-sm font-medium text-gray-700 mb-2">Task Description</label>
-                            <textarea id="description" name="description" rows="5" required
-                                      class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent outline-none resize-none"
-                                      placeholder="Describe the emergency task...">{{ old('description') }}</textarea>
-                        </div>
-
-                        <div class="pt-4">
-                            <button type="submit"
-                                    class="px-6 py-3 bg-orange-500 text-white rounded-lg hover:bg-orange-600 transition-colors font-medium">
-                                Assign Emergency Task
-                            </button>
-                        </div>
-                    </form>
+    <div class="grid grid-cols-1 gap-6">
+        <div class="relative overflow-hidden rounded-2xl border border-rose-200/70 bg-gradient-to-br from-rose-50 to-white p-5">
+            <div class="flex items-start gap-4">
+                <span class="icon-tile bg-rose-500 text-white shadow-md shadow-rose-500/30">
+                    <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m3.75 13.5 10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75Z"/></svg>
+                </span>
+                <div class="text-sm">
+                    <p class="font-semibold text-slate-900">How tickets work</p>
+                    <p class="mt-1 text-slate-600 leading-relaxed">The assignee can accept or decline it in <span class="font-medium">My Messages</span>. When they finish, they add a completion note and the ticket is marked done.</p>
                 </div>
             </div>
-        </main>
+        </div>
+
+        <form action="{{ route('tickets.store') }}" method="POST" class="card">
+            @csrf
+            <div class="card-body space-y-6">
+                <div>
+                    <label for="assigned_to_user_id" class="label">Assign to</label>
+                    <select id="assigned_to_user_id" name="assigned_to_user_id" required class="input">
+                        <option value="">Select a teammate</option>
+                        @foreach($users as $user)
+                            <option value="{{ $user->id }}" {{ old('assigned_to_user_id') == $user->id ? 'selected' : '' }}>{{ $user->name }}</option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <div>
+                    <label for="description" class="label">Task description</label>
+                    <textarea id="description" name="description" rows="6" required class="input"
+                              placeholder="What needs to be done, by when, and any links or context…">{{ old('description') }}</textarea>
+                    <p class="hint">Be specific — this is what the assignee sees first.</p>
+                </div>
+            </div>
+
+            <div class="flex justify-end px-5 sm:px-6 py-4 border-t border-slate-100 bg-slate-50/60 rounded-b-2xl">
+                <button type="submit" class="btn-primary w-full sm:w-auto">
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 12 3.269 3.125A59.769 59.769 0 0 1 21.485 12 59.768 59.768 0 0 1 3.27 20.875L5.999 12Zm0 0h7.5"/></svg>
+                    Send ticket
+                </button>
+            </div>
+        </form>
     </div>
-</body>
-</html>
+</div>
+@endsection

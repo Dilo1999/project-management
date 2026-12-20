@@ -21,13 +21,14 @@ class Project extends Model
         'Ticked Task',
     ];
 
+    // Used for Gantt bars, legends and status accents across the UI.
     public const STATUS_COLORS = [
-        'New' => '#D3D3D3',
-        'On' => '#00FF00',
-        'Pause' => '#FFA500',
+        'New' => '#94A3B8',
+        'On' => '#2563EB',
+        'Pause' => '#F59E0B',
         'Waiting For Approval' => '#8B5CF6',
-        'Completed' => '#22C55E',
-        'Ticked Task' => '#3B82F6',
+        'Completed' => '#10B981',
+        'Ticked Task' => '#F43F5E',
     ];
 
     protected $fillable = [
